@@ -15,3 +15,6 @@ venv/
 __pycache__/
 *.pyc
 .langgraph_api/
+
+# 옮길 때 쓴 압축 파일
+*.zip

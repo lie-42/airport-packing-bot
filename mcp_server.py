@@ -37,9 +37,13 @@ mcp = FastMCP("airport-packing")
 
 # ── 계산 도구 ─────────────────────────────────────────────────────
 @mcp.tool
-def battery_wh(mah: int, voltage: float = 3.7) -> str:
+def battery_wh(mah: int, voltage: float | None = None) -> str:
     """보조배터리 용량(mAh)을 Wh 로 계산하고 비행기 기내 반입이 되는지 알려 준다.
-    mah 는 보조배터리에 적힌 mAh 숫자(예: 20000), voltage 는 전압(모르면 3.7)이다."""
+    mah 는 보조배터리에 적힌 mAh 숫자(예: 20000), voltage 는 전압(모르면 비워 둔다 — 3.7V 로 계산)이다."""
+    # [실측 후 수정 12-04] llama3.2:3b 가 전압을 모를 때 voltage=None 을 넣어 «validation error» 가 났다.
+    #   프롬프트(TOOL_SYSTEM)로 «넣지 마라» 고 해도 소형 모델은 지키지 않으므로, 도구 쪽에서 None 을 받아 기본값으로 바꾼다.
+    if voltage is None:
+        voltage = 3.7
     if mah <= 0 or voltage <= 0:
         return "mAh 와 전압은 0보다 커야 합니다."
     wh = mah * voltage / 1000

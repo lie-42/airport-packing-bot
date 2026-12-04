@@ -156,12 +156,21 @@ python slack_agent_bot.py
 **④ grade 판정 오류 (답은 결과적으로 맞음)**
 - "대한항공 위탁 수하물 무게 제한?" 에 `드라이아이스` · `스프레이 위탁` 같은 무관한 조각이 뽑혔는데 grade 가 "답이 들어 있음 = True" 로 판정했다. 마지막 answer 단계가 "찾지 못했습니다" 로 걸러서 답은 맞았다.
 
+**⑤ 도구 인자를 잘못 넣음 — MCP 도구 선택 모델 문제 → 도구 쪽에서 고침**
+- 질문: "20000mAh 보조배터리 몇 Wh야? 기내 돼?" → 분류(도구) · 도구 선택(`battery_wh`)은 맞았다.
+- 그러나 llama3.2:3b 가 `battery_wh({'mah': '20000', 'voltage': None})` 처럼 **전압 자리에 빈 값(None)** 을 넣어 `validation error` 가 났고, 봇은 "전압 값을 입력해야 합니다" 라고 답했다.
+- `TOOL_SYSTEM` 에 "전압이 없으면 voltage 는 넣지 마라" 라고 적었는데도 지키지 않았다 — 소형 모델은 프롬프트 지시를 다 따르지 않는다.
+- 수정: 도구가 `voltage=None` 을 받으면 3.7V 로 계산하도록 `mcp_server.py` 를 바꿨다. 같은 입력으로 다시 부르면 "20,000mAh × 3.7V ÷ 1000 = 74.0Wh → 기내 반입 가능" 이 나온다. (모델을 고치기보다 **도구를 너그럽게** 만드는 쪽이 확실했다)
+
+**⑥ 승인 거부는 제대로 동작**
+- "짐 목록에 여권 추가해줘" → `add_packing` ⏸ 승인 요청 → `reject` → "실행하지 않습니다". 바로 뒤 "내 짐 목록 보여줘" 가 "비어 있습니다" 라고 답해 실제로 저장되지 않았음을 확인했다.
+
 **개선 방향**
 - ①② 생성 문제: 더 큰 생성 모델(VRAM 여유 약 3GB 안에서) 비교 · 답에 근거 문장을 그대로 인용하게 하는 프롬프트
 - ③ 검색 문제: 국제선 · 국내선을 묻지 않은 액체 질문이면 두 조각을 함께 보도록 `국제선 액체류 기본 규칙` 조각 안에 "국내선은 제한 없음" 한 줄을 넣는다 (자료 쪽 보강)
 - 규정이 바뀌면 `my_data/` 만 고치고 `build_my_index.py` 를 다시 돌리면 된다 — 문서마다 "기준일" 을 적어 두었다.
 - `langchain-community` 지원 종료 예고(DeprecationWarning) → `langchain-text-splitters` 처럼 전용 패키지로 옮길 필요
-- ① 의 계산 오답은 MCP `battery_wh` 도구로 옮겼다 — 계산은 코드가 하고 모델은 결과만 전한다. (MCP 실행 결과 · 도구를 건너뛴 사례는 실행 후 여기에 적는다)
+- ① 의 계산 오답은 MCP `battery_wh` 도구로 옮겼다 — 계산은 코드가 하고 모델은 결과만 전한다. ⑤ 처럼 도구 인자가 틀려도 버티도록 도구 쪽 기본값 처리를 넣었다.
 
 ## 7. 테스트표
 
@@ -184,3 +193,4 @@ python slack_agent_bot.py
 | `1_build_show.png` | `python build_my_index.py --show` — 청크 33개 · 출처 |
 | `2_terminal_*.png` | `python bot_graph.py` (`--no-mcp` 없이) — 내 자료 질문 · 📚 근거 · 경로 · MCP 도구 호출(battery_wh · add_packing ⏸) |
 | `3_slack_*.png` | 슬랙 질문 4개 · 📚 근거 · 같은 스레드 이어 묻기 |
+| `실험_battery_wh_전.png` | 6번 ⑤ — 고치기 전 `battery_wh` 오류(`voltage: None` → validation error). 고친 후는 `2_terminal_2.png` |
