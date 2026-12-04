@@ -167,7 +167,7 @@ python slack_agent_bot.py
 
 **개선 방향**
 - ①② 생성 문제: 더 큰 생성 모델(VRAM 여유 약 3GB 안에서) 비교 · 답에 근거 문장을 그대로 인용하게 하는 프롬프트
-- ③ 검색 문제: 국제선 · 국내선을 묻지 않은 액체 질문이면 두 조각을 함께 보도록 `국제선 액체류 기본 규칙` 조각 안에 "국내선은 제한 없음" 한 줄을 넣는다 (자료 쪽 보강)
+- ③ 검색 문제: `국제선 액체류 기본 규칙` 조각에 "국내선은 제한 없음" 한 줄을 넣고 인덱스를 다시 만들어 봤지만 **결과가 같았다** — 그 조각이 검색 3개 안에 들지 않기 때문이다(`실험_액체류_후.png`). 실제로 뽑히는 `100ml 넘는 용기` 조각에 넣어야 한다.
 - 규정이 바뀌면 `my_data/` 만 고치고 `build_my_index.py` 를 다시 돌리면 된다 — 문서마다 "기준일" 을 적어 두었다.
 - `langchain-community` 지원 종료 예고(DeprecationWarning) → `langchain-text-splitters` 처럼 전용 패키지로 옮길 필요
 - ① 의 계산 오답은 MCP `battery_wh` 도구로 옮겼다 — 계산은 코드가 하고 모델은 결과만 전한다. ⑤ 처럼 도구 인자가 틀려도 버티도록 도구 쪽 기본값 처리를 넣었다.
@@ -193,4 +193,7 @@ python slack_agent_bot.py
 | `1_build_show.png` | `python build_my_index.py --show` — 청크 33개 · 출처 |
 | `2_terminal_*.png` | `python bot_graph.py` (`--no-mcp` 없이) — 내 자료 질문 · 📚 근거 · 경로 · MCP 도구 호출(battery_wh · add_packing ⏸) |
 | `3_slack_*.png` | 슬랙 질문 4개 · 📚 근거 · 같은 스레드 이어 묻기 |
+| `5_memory.png` | 추가 점수 — 같은 스레드 «그럼 위탁은?» (보조배터리만) vs 새 글 «그럼 위탁은?» (보조배터리 · 스프레이 · 가위가 섞임) |
+| `5_approve.png` | 추가 점수 — 슬랙에서 ⏸ 승인 요청 → 거부(라이터 추가 안 됨) · 승인(보조배터리 추가) → 목록 확인 |
+| `실험_액체류_후.png` | 6번 ③ — 자료 보강 후에도 같은 조각이 검색됨 |
 | `실험_battery_wh_전.png` | 6번 ⑤ — 고치기 전 `battery_wh` 오류(`voltage: None` → validation error). 고친 후는 `2_terminal_2.png` |
