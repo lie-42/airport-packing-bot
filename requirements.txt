@@ -1,0 +1,20 @@
+# 공항 짐싸기 봇 — 기준 코드(13week_new/code/slack_bot)의 requirements 두 개를 한 파일로 합침
+#   원본은 첫 줄이 "-r ../requirements.txt" 라서 위 폴더 파일이 없으면 설치가 실패했다
+
+# LangChain · LangGraph (13주차)
+langchain
+langchain-core
+langchain-community        # FAISS 벡터 저장소 · PDF 로더
+langchain-ollama           # gemma3:4b · qwen3-embedding:0.6b (Ollama)
+langchain-text-splitters   # build_my_index.py — 500자 분할
+langgraph                  # StateGraph · InMemorySaver · interrupt
+langsmith
+pydantic
+python-dotenv
+faiss-cpu                  # 벡터 인덱스
+tzdata                     # Windows 시간대 정보
+
+# 슬랙 · MCP · PDF
+slack_bolt                 # Socket Mode 슬랙 봇
+langchain[mcp]             # MCP 도구 (fastmcp 가 함께 설치됨) — USE_MCP=True 일 때
+pypdf                      # my_data 에 PDF 를 넣을 때
